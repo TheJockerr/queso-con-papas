@@ -124,16 +124,21 @@ app.get("/health", (_req, res) => {
 });
 
 // ===========================================================================
-// ARRANQUE
+// ARRANQUE — Local: app.listen() / Vercel: export default app
 // ===========================================================================
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`[users-service] ✅ Running on port ${PORT}`);
-  console.log(
-    `[users-service] Environment: ${process.env.NODE_ENV || "development"}`,
-  );
-  console.log(
-    `[users-service] Allowed CORS origins: ${allowedOrigins.join(", ") || "(none — CORS disabled)"}`,
-  );
-});
+// En Vercel (serverless) no se llama app.listen() — se exporta el app
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`[users-service] ✅ Running on port ${PORT}`);
+    console.log(
+      `[users-service] Environment: ${process.env.NODE_ENV || "development"}`,
+    );
+    console.log(
+      `[users-service] Allowed CORS origins: ${allowedOrigins.join(", ") || "(none — CORS disabled)"}`,
+    );
+  });
+}
+
+export default app;

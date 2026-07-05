@@ -128,17 +128,22 @@ app.use((_req, res) => {
 });
 
 // ===========================================================================
-// ARRANQUE
+// ARRANQUE — Local: app.listen() / Vercel: export default app
 // ===========================================================================
 const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, () => {
-  console.log(`[BFF] ✅ Running on port ${PORT}`);
-  console.log(`[BFF] Environment: ${process.env.NODE_ENV || "development"}`);
-  console.log(
-    `[BFF] Allowed CORS origins: ${allowedOrigins.join(", ") || "(none — CORS disabled)"}`,
-  );
-  console.log(
-    `[BFF] Proxying users-service at ${process.env.USERS_SERVICE_URL || "http://localhost:5000"}`,
-  );
-});
+// En Vercel (serverless) no se llama app.listen() — se exporta el app
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`[BFF] ✅ Running on port ${PORT}`);
+    console.log(`[BFF] Environment: ${process.env.NODE_ENV || "development"}`);
+    console.log(
+      `[BFF] Allowed CORS origins: ${allowedOrigins.join(", ") || "(none — CORS disabled)"}`,
+    );
+    console.log(
+      `[BFF] Proxying users-service at ${process.env.USERS_SERVICE_URL || "http://localhost:5000"}`,
+    );
+  });
+}
+
+export default app;
