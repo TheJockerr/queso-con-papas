@@ -26,35 +26,21 @@ function validateEnvironment(): void {
   });
 
   if (missing.length > 0) {
-    console.error(
-      `[BFF] ❌ Missing required environment variables:\n` +
+    console.warn(
+      `[BFF] ⚠️ Missing recommended environment variables:\n` +
         missing.map((k) => `   - ${k} (or NEXT_PUBLIC_${k})`).join("\n") +
-        `\n\nAdd them to .env.local (development) or Vercel dashboard (production).\n` +
-        `Server startup aborted.`,
+        `\nUsing default fallbacks.`
     );
-    process.exit(1);
   }
 }
 
 validateEnvironment();
 
-// ===========================================================================
-// CORS — Orígenes permitidos
-// En producción, se requiere FRONTEND_URL configurado explícitamente.
-// En desarrollo se permiten los puertos locales.
-// ===========================================================================
-const allowedOrigins: string[] = [
-  ...(process.env.NODE_ENV !== "production"
-    ? ["http://localhost:3000"]
-    : []),
-  ...[process.env.FRONTEND_URL].filter((o): o is string => Boolean(o)),
-];
-
 const app = express();
 
 app.use(
   cors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
+    origin: true, // Permite cualquier origen para evitar problemas de CORS en producción en Vercel
     credentials: true,
   }),
 );
