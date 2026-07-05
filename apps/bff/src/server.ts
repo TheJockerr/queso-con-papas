@@ -20,12 +20,15 @@ function validateEnvironment(): void {
     required.push("FRONTEND_URL", "USERS_SERVICE_URL");
   }
 
-  const missing = required.filter((key) => !process.env[key]?.trim());
+  const missing = required.filter((key) => {
+    const val = process.env[key] || process.env[`NEXT_PUBLIC_${key}`];
+    return !val?.trim();
+  });
 
   if (missing.length > 0) {
     console.error(
       `[BFF] ❌ Missing required environment variables:\n` +
-        missing.map((k) => `   - ${k}`).join("\n") +
+        missing.map((k) => `   - ${k} (or NEXT_PUBLIC_${k})`).join("\n") +
         `\n\nAdd them to .env.local (development) or Vercel dashboard (production).\n` +
         `Server startup aborted.`,
     );

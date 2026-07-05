@@ -15,10 +15,10 @@
 import { createClient } from "@supabase/supabase-js";
 
 function requireEnv(name: string): string {
-  const value = process.env[name];
+  const value = process.env[name] || process.env[`NEXT_PUBLIC_${name}`];
   if (!value || value.trim() === "") {
     throw new Error(
-      `[BFF] Missing required environment variable: "${name}"\n` +
+      `[BFF] Missing required environment variable: "${name}" (also checked NEXT_PUBLIC_${name})\n` +
         `  → In development: add it to apps/bff/.env.local\n` +
         `  → In production:  add it to your Vercel project settings`,
     );
