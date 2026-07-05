@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router } from "express";
 import axios from "axios";
 
 const router = Router();
@@ -8,7 +8,7 @@ const USERS_SERVICE_URL = process.env.USERS_SERVICE_URL || "http://localhost:500
 // ==========================================
 // GET /health
 // ==========================================
-router.get("/", async (_req: Request, res: Response) => {
+router.get("/", async (_req, res) => {
   const checks = await Promise.allSettled([
     axios.get(`${USERS_SERVICE_URL}/health`, { timeout: 2000 })
   ]);
