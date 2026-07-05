@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import { supabase } from "../lib/supabase";
 
 const router = Router();
@@ -44,7 +44,7 @@ const MOCK_STORES: Store[] = [
 // ==========================================
 // GET /api/stores
 // ==========================================
-router.get("/", async (_req, res) => {
+router.get("/", async (_req: Request, res: Response) => {
   try {
     const { data, error } = await supabase
       .from("stores")
@@ -81,7 +81,7 @@ router.get("/", async (_req, res) => {
 // ==========================================
 // GET /api/stores/:id
 // ==========================================
-router.get("/:id", async (req, res) => {
+router.get("/:id", async (req: Request, res: Response) => {
   const storeId = parseInt(req.params.id, 10);
 
   if (isNaN(storeId)) {
@@ -129,7 +129,7 @@ router.get("/:id", async (req, res) => {
 // ==========================================
 // GET /api/stores/:id/summary
 // ==========================================
-router.get("/:id/summary", async (req, res) => {
+router.get("/:id/summary", async (req: Request, res: Response) => {
   const storeId = parseInt(req.params.id, 10);
 
   if (isNaN(storeId)) {

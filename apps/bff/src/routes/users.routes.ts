@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import axios from "axios";
 
 const router = Router();
@@ -56,7 +56,7 @@ router.post("/verify", async (req, res) => {
 // ==========================================
 // GET /api/users/roles
 // ==========================================
-router.get("/roles", async (_req, res) => {
+router.get("/roles", async (_req: Request, res: Response) => {
   try {
     const response = await axios.get(
       `${USERS_SERVICE_URL}/profiles/roles`,
