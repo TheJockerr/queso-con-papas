@@ -49,6 +49,23 @@ export default function RootLayout({
             <Navbar />
 
             {children}
+
+            {/* FOOTER */}
+            <footer className="mt-auto border-t border-white/5 py-4 px-6">
+              <p className="text-center text-[10px] text-gray-600 tracking-wide">
+                © {new Date().getFullYear()} <span className="text-cyan-500/60 font-semibold">DigitalMarket</span>
+                {" · "}
+                Desarrollado por{" "}
+                <a
+                  href="https://makinova.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-400/70 font-bold hover:text-cyan-400 transition"
+                >
+                  Makinova Devs
+                </a>
+              </p>
+            </footer>
           </CartProvider>
         </ToastProvider>
       </body>

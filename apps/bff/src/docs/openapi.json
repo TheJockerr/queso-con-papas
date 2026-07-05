@@ -1,0 +1,310 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "DigitalMarket BFF API",
+    "description": "Backend For Frontend (BFF) proxy gateway and aggregator for DigitalMarket.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Servidor BFF de Desarrollo Local"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Obtener el estado de salud del sistema",
+        "description": "Retorna el estado del BFF y de los servicios asociados (users-service, Supabase, web).",
+        "responses": {
+          "200": {
+            "description": "Estado del sistema obtenido con éxito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bff": {
+                      "type": "object",
+                      "properties": {
+                        "status": { "type": "string", "example": "healthy" },
+                        "port": { "type": "number", "example": 4000 },
+                        "timestamp": { "type": "string", "example": "2026-07-01T00:00:00.000Z" }
+                      }
+                    },
+                    "services": {
+                      "type": "object"
+                    },
+                    "architecture": { "type": "string", "example": "monorepo-hybrid" },
+                    "environment": { "type": "string", "example": "development" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stores": {
+      "get": {
+        "summary": "Obtener catálogo de almacenes",
+        "description": "Retorna la lista de almacenes desde Supabase o mediante fallback local en desarrollo.",
+        "responses": {
+          "200": {
+            "description": "Lista de almacenes obtenida exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "source": { "type": "string", "example": "bff-aggregated" },
+                    "count": { "type": "number", "example": 2 },
+                    "stores": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Store"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stores/{id}": {
+      "get": {
+        "summary": "Obtener detalles de un almacén por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID numérico del almacén",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalles del almacén encontrados",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "source": { "type": "string", "example": "bff-aggregated" },
+                    "store": { "$ref": "#/components/schemas/Store" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID de almacén inválido"
+          },
+          "404": {
+            "description": "Almacén no encontrado"
+          }
+        }
+      }
+    },
+    "/api/stores/{id}/summary": {
+      "get": {
+        "summary": "Obtener resumen y estadísticas del almacén",
+        "description": "Retorna datos del almacén consolidados con estadísticas en tiempo real (ventas del día, órdenes activas, cantidad de productos).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID numérico del almacén",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resumen de almacén generado con éxito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "source": { "type": "string", "example": "bff-aggregated" },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "store": { "$ref": "#/components/schemas/Store" },
+                        "stats": {
+                          "type": "object",
+                          "properties": {
+                            "totalProducts": { "type": "number", "example": 10 },
+                            "activeOrders": { "type": "number", "example": 2 },
+                            "todaySales": { "type": "number", "example": 45000 }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID de almacén inválido"
+          },
+          "404": {
+            "description": "Almacén no encontrado"
+          }
+        }
+      }
+    },
+    "/api/users/login": {
+      "post": {
+        "summary": "Iniciar sesión de usuario (Proxy)",
+        "description": "Delega la validación de credenciales al `users-service` y emite el JWT correspondiente.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "admin@test.com" },
+                  "password": { "type": "string", "example": "123456" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inicio de sesión exitoso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR..." },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "example": "mock-admin-test-com" },
+                        "email": { "type": "string", "example": "admin@test.com" },
+                        "role": { "type": "string", "example": "admin" },
+                        "full_name": { "type": "string", "example": "Gonzalo Valenzuela (Don Tito)" },
+                        "store_id": { "type": "number", "example": 1 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros requeridos"
+          },
+          "401": {
+            "description": "Credenciales inválidas"
+          },
+          "503": {
+            "description": "Servicio de autenticación no disponible"
+          }
+        }
+      }
+    },
+    "/api/users/verify": {
+      "post": {
+        "summary": "Verificar token JWT (Proxy)",
+        "description": "Delega la verificación al `users-service` recibiendo el token en los headers.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "example": "Bearer eyJhbGci..." }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verificación completada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valid": { "type": "boolean", "example": true },
+                    "payload": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido o ausente"
+          },
+          "503": {
+            "description": "Servicio no disponible"
+          }
+        }
+      }
+    },
+    "/api/users/roles": {
+      "get": {
+        "summary": "Obtener roles disponibles en el sistema",
+        "responses": {
+          "200": {
+            "description": "Lista de roles obtenida exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "client" },
+                          "label": { "type": "string", "example": "Cliente Vecino" },
+                          "description": { "type": "string", "example": "Puede explorar almacenes..." }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Store": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "Almacén Don Tito" },
+          "description": { "type": "string", "example": "El almacén de toda la vida" },
+          "address": { "type": "string", "example": "Av. Las Condes 8900" },
+          "image": { "type": "string", "example": "https://..." },
+          "city": { "type": "string", "example": "Santiago" },
+          "phone": { "type": "string", "example": "+56 9 1234 5678" },
+          "owner_id": { "type": "string", "example": "owner-uuid" },
+          "status": { "type": "string", "example": "approved" },
+          "created_at": { "type": "string", "example": "2026-07-01T00:00:00Z" }
+        }
+      }
+    }
+  }
+}

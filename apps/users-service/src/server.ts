@@ -3,8 +3,11 @@ import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth.routes";
 import profileRoutes from "./routes/profile.routes";
+import { openapi } from "./docs/openapi";
 
+// Cargar .env y después .env.local (tiene precedencia, como en Next.js)
 dotenv.config();
+dotenv.config({ path: ".env.local", override: true });
 
 // ===========================================================================
 // STARTUP VALIDATION — Verificar variables de entorno requeridas
@@ -55,6 +58,53 @@ app.use(
   }),
 );
 app.use(express.json());
+
+// ===========================================================================
+// DOCUMENTACIÓN SWAGGER (API DOCS)
+// Servida mediante CDN y objeto OpenAPI importado para evitar lecturas de archivo
+// ===========================================================================
+const swaggerHtml = `
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DigitalMarket Users Service - API Docs</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+  <style>
+    html { box-sizing: border-box; overflow-y: scroll; }
+    *, *:before, *:after { box-sizing: inherit; }
+    body { margin: 0; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = () => {
+      window.ui = SwaggerUIBundle({
+        url: '/swagger.json',
+        dom_id: '#swagger-ui',
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        layout: "BaseLayout"
+      });
+    };
+  </script>
+</body>
+</html>
+`;
+
+app.get("/swagger.json", (_req, res) => {
+  res.json(openapi);
+});
+
+app.get("/docs", (_req, res) => {
+  res.send(swaggerHtml);
+});
 
 // ===========================================================================
 // RUTAS

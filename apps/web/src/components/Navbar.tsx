@@ -58,6 +58,9 @@ export default function Navbar() {
             <p className="text-gray-500 text-[10px] tracking-widest uppercase">
               SaaS de Almacenes
             </p>
+            <p className="text-[9px] text-cyan-500/50 tracking-wider mt-0.5 font-medium">
+              by <span className="text-cyan-400/70 font-bold">Makinova Devs</span>
+            </p>
           </div>
         </Link>
 

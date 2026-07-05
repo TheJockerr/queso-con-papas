@@ -1,0 +1,208 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "DigitalMarket Users Service API",
+    "description": "Microservicio de gestión de usuarios, autenticación y perfiles.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Servidor de Usuarios Local"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Obtener estado de salud del servicio",
+        "responses": {
+          "200": {
+            "description": "Estado saludable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "service": { "type": "string", "example": "users-service" },
+                    "status": { "type": "string", "example": "healthy" },
+                    "version": { "type": "string", "example": "1.0.0" },
+                    "environment": { "type": "string", "example": "development" },
+                    "timestamp": { "type": "string", "example": "2026-07-01T00:00:00.000Z" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Iniciar sesión y emitir JWT",
+        "description": "En desarrollo, valida contra credenciales mock y devuelve un token firmado. En producción, delega a Supabase y rechaza peticiones directas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "admin@test.com" },
+                  "password": { "type": "string", "example": "123456" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inicio de sesión exitoso (Desarrollo)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "source": { "type": "string", "example": "mock" },
+                    "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR..." },
+                    "profile": { "$ref": "#/components/schemas/Profile" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Faltan parámetros de email o password"
+          },
+          "401": {
+            "description": "Credenciales inválidas o intento de autenticación directa en producción"
+          }
+        }
+      }
+    },
+    "/auth/verify": {
+      "post": {
+        "summary": "Verificar token JWT",
+        "description": "Verifica si un token de portador (Bearer) provisto en los encabezados es válido y vigente.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "example": "Bearer eyJhbGci..." }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la verificación del token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valid": { "type": "boolean", "example": true },
+                    "payload": {
+                      "type": "object",
+                      "properties": {
+                        "sub": { "type": "string", "example": "mock-admin-test-com" },
+                        "email": { "type": "string", "example": "admin@test.com" },
+                        "role": { "type": "string", "example": "admin" },
+                        "full_name": { "type": "string", "example": "Gonzalo Valenzuela (Don Tito)" },
+                        "store_id": { "type": "number", "example": 1 },
+                        "iat": { "type": "number", "example": 1780351489 },
+                        "exp": { "type": "number", "example": 1780380289 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido, expirado o ausente"
+          }
+        }
+      }
+    },
+    "/profiles/me": {
+      "get": {
+        "summary": "Obtener perfil del usuario actual",
+        "description": "Retorna la información del perfil cargado por el middleware de autenticación a partir del token JWT.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string", "example": "Bearer eyJhbGci..." }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Perfil del usuario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "profile": { "$ref": "#/components/schemas/Profile" }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/profiles/roles": {
+      "get": {
+        "summary": "Obtener roles del sistema",
+        "description": "Retorna los roles disponibles y sus descripciones.",
+        "responses": {
+          "200": {
+            "description": "Lista de roles disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "example": "client" },
+                          "label": { "type": "string", "example": "Cliente Vecino" },
+                          "description": { "type": "string", "example": "Puede explorar almacenes..." }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "mock-admin-test-com" },
+          "email": { "type": "string", "example": "admin@test.com" },
+          "role": { "type": "string", "example": "admin" },
+          "full_name": { "type": "string", "example": "Gonzalo Valenzuela (Don Tito)" },
+          "store_id": { "type": "integer", "nullable": true, "example": 1 }
+        }
+      }
+    }
+  }
+}

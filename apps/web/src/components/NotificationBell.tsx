@@ -211,7 +211,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
                         </p>
 
                         {/* Botones de acción para invitaciones */}
-                        {notif.type === "seller_invite" && notif.data?.invitation_id && (
+                        {notif.type === "seller_invite" && (notif.data as any)?.invitation_id && (
                           <div className="flex gap-2 mt-2">
                             <button
                               onClick={(e) => { e.stopPropagation(); void handleAcceptInvite(notif); }}
